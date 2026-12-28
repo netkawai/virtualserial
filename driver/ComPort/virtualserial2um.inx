@@ -1,0 +1,120 @@
+;
+; Copyright (C) Microsoft Corporation, All Rights Reserved.
+;
+; VirtualSerial2um.inf
+;
+; Installation Notes:
+;    Type "devcon install VirtualSerial2um.inf UMDF\VirtualSerial2um" to install
+;
+; Important:
+;     This INF depends on features for the Driver Store DIRIDs which are available starting Windows 10 1803
+
+[Version]
+Signature="$Windows NT$"
+Class=Ports
+ClassGuid={4D36E978-E325-11CE-BFC1-08002BE10318}
+Provider=%ProviderString%
+CatalogFile=WUDF.cat
+DriverVer=03/25/2005,0.0.0.1
+PnpLockdown=1
+
+[Manufacturer]
+%ManufacturerString%=Microsoft,NT$ARCH$.10.0...17134, NT$ARCH$.10.0...22000
+
+[Microsoft.NT$ARCH$.10.0...17134]
+%VirtualSerialDeviceName%=VirtualSerial_Install,UMDF\VirtualSerial2um
+
+[Microsoft.NT$ARCH$.10.0...22000]
+%VirtualSerialDeviceName%=VirtualSerial_Install_Win11,UMDF\VirtualSerial2um
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksFiles]
+Virtualserial2um.dll=1
+
+[SourceDisksNames]
+1 = %MediaDescription%
+
+; =================== UMDF VirtualSerial Device Win11 ============================
+[VirtualSerial_Install_Win11.NT]
+CopyFiles=UMDriverCopy
+AddReg=SerialUi_AddReg
+Include=WUDFRD.inf
+Needs=WUDFRD.NT
+
+[VirtualSerial_Install_Win11.NT.hw]
+AddReg=SetDeviceType_AddReg
+Include=WUDFRD.inf
+Needs=WUDFRD.NT.HW
+
+[VirtualSerial_Install_Win11.NT.Services]
+Include=WUDFRD.inf
+Needs=WUDFRD.NT.Services
+
+[VirtualSerial_Install_Win11.NT.Wdf]
+UmdfService                 = VirtualSerial, VirtualSerial_Umdf_Install
+UmdfServiceOrder            = VirtualSerial
+UmdfKernelModeClientPolicy  = AllowKernelModeClients
+UmdfFileObjectPolicy        = AllowNullAndUnknownFileObjects
+UmdfFsContextUsePolicy      = CannotUseFsContexts
+
+; =================== UMDF VirtualSerial Device ==================================
+
+[VirtualSerial_Install.NT]
+CopyFiles=UMDriverCopy
+AddReg=SerialUi_AddReg
+
+[VirtualSerial_Install.NT.hw]
+AddReg=SetDeviceType_AddReg
+
+[VirtualSerial_Install.NT.Services]
+AddService=WUDFRd,0x000001fa,WUDFRD_ServiceInstall
+
+[VirtualSerial_Install.NT.Wdf]
+UmdfService                 = VirtualSerial, VirtualSerial_Umdf_Install
+UmdfServiceOrder            = VirtualSerial
+UmdfKernelModeClientPolicy  = AllowKernelModeClients
+UmdfFileObjectPolicy        = AllowNullAndUnknownFileObjects
+UmdfFsContextUsePolicy      = CannotUseFsContexts
+
+[WUDFRD_ServiceInstall]
+DisplayName     = %WudfRdDisplayName%
+ServiceType     = 1
+StartType       = 3
+ErrorControl    = 1
+ServiceBinary   = %12%\WUDFRd.sys
+
+; =================== Shared Sections ============================================
+
+[VirtualSerial_Umdf_Install]
+UmdfLibraryVersion=$UMDFVERSION$
+ServiceBinary=%13%\Virtualserial2um.dll
+
+[SetDeviceType_AddReg]
+HKR,,DeviceType,0x10001,0x0000001b  ; 0x1b = FILE_DEVICE_SERIAL_PORT
+HKR,,PortSubClass,1,01              ; 01 = RS-232 serial port
+; Virtual null-modem pair configuration (install script sets PairSide 0/1):
+HKR,,"PairName",0x00000000,"cable0"
+HKR,,"PairSide",0x00010001,0
+
+; Serial UI (GetDefaultCommConfig / CommConfigDialog used by QEMU -serial COMx)
+; and the default DCB: 115200 baud, 8 data bits, no parity, 1 stop bit,
+; no flow control (DTR/RTS enabled, no handshaking).
+[SerialUi_AddReg]
+HKR,,ConfigDialog,,serialui.dll
+HKR,,EnumPropPages,,"serialui.dll,EnumPropPages"
+HKR,,EnumPropPages32,,"MsPorts.dll,SerialPortPropPageProvider"
+HKR,,DCB,3,1C,00,00,00, 00,C2,01,00, 11,10,00,00, 00,00, 00,08, 00,02, 08, 00, 00, 11, 13, 00, 1A, 00, 00, 00
+
+[UMDriverCopy]
+Virtualserial2um.dll
+
+; =================== Generic ==================================
+
+[Strings]
+ProviderString="VirtualSerial2 Project"
+ManufacturerString="VirtualSerial2 Project"
+MediaDescription="Virtual Serial Null-Modem (UMDF 2) Installation Media"
+WudfRdDisplayName="Windows Driver Foundation - User-mode Driver Framework Reflector"
+VirtualSerialDeviceName="Virtual Serial Null-Modem Port (UMDF 2)"
