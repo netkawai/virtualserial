@@ -162,6 +162,15 @@ try {
     }
 
     #
+    # Update the driver package on the existing devices if they are already
+    # installed (so re-running install-pair.ps1 after a rebuild updates the
+    # loaded driver).
+    #
+    Write-Host "Updating driver package on existing devices (devcon update)..."
+    & $devcon update $inf 'UMDF\VirtualSerial2um' 2>&1 | ForEach-Object { Write-Host $_ }
+    Start-Sleep -Milliseconds 500
+
+    #
     # 3. Assign PairName / PairSide and restart.
     #
     Write-Host ""

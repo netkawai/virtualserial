@@ -2,6 +2,7 @@ param(
     [ValidateSet('Release', 'Debug')]
     [string]$Configuration = 'Release',
     [string]$ToolchainRoot = 'C:\Users\kawai\tools\BuildTools',
+    [string]$DriverVersion = '1.0.0.1',
     [switch]$NoSign
 )
 
@@ -111,7 +112,7 @@ $stampinf = Join-Path $kits 'bin\10.0.26100.0\x64\stampinf.exe'
 $inf2cat = Join-Path $kits 'bin\10.0.26100.0\x86\Inf2Cat.exe'
 $signtool = Join-Path $kits 'bin\10.0.26100.0\x64\signtool.exe'
 
-& $stampinf -f (Join-Path $pkg 'virtualserial2um.inf') -a amd64 -v 1.0.0.0 -d '*' -u 2.15.0
+& $stampinf -f (Join-Path $pkg 'virtualserial2um.inf') -a amd64 -v $DriverVersion -d '*' -u 2.15.0
 if ($LASTEXITCODE -ne 0) { throw "stampinf failed ($LASTEXITCODE)" }
 
 & $inf2cat /driver:$pkg /os:10_X64,10_GE_X64

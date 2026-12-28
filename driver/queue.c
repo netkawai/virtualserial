@@ -168,12 +168,15 @@ QueueHwFlowEnabled(
     // Hardware flow control is enabled when any of the RTS/CTS/DSR/DCD
     // handshake bits are set in SERIAL_HANDFLOW.
     //
+    ULONG rtsControl;
+
     if ((DeviceContext->HandFlow.ControlHandShake &
          (SERIAL_CTS_HANDSHAKE | SERIAL_DSR_HANDSHAKE | SERIAL_DCD_HANDSHAKE)) != 0) {
         return TRUE;
     }
-    if ((DeviceContext->HandFlow.FlowReplace &
-         (SERIAL_RTS_HANDSHAKE | SERIAL_TRANSMIT_TOGGLE)) != 0) {
+    rtsControl = DeviceContext->HandFlow.FlowReplace & SERIAL_RTS_MASK;
+    if (rtsControl == SERIAL_RTS_HANDSHAKE ||
+        rtsControl == SERIAL_TRANSMIT_TOGGLE) {
         return TRUE;
     }
     return FALSE;

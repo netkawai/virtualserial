@@ -88,6 +88,7 @@ powershell -ExecutionPolicy Bypass -File scripts\test-pair.ps1 -Data 7 -Parity E
 | [docs/04-testing.md](docs/04-testing.md) | Test plans with/without QEMU, ptx 7E1 matrix |
 | [docs/05-limitations.md](docs/05-limitations.md) | UMDF 2 and virtual-cable limitations |
 | [docs/06-project-state.md](docs/06-project-state.md) | Working memory: paths, verified facts, decisions, next steps |
+| [docs/07-usage.md](docs/07-usage.md) | **How to use and check the pair**: which COM is server/client, tests, ptx/QEMU/terminal usage, diagnostics, config changes |
 
 ## Repository layout
 

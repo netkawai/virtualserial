@@ -110,6 +110,14 @@ Scripts:
   works (serialui plumbing OK); user picks 115200/7E1 in QEMU's dialog.
 * `build\tools\link_test.exe` PASS (data both ways, 100 KB, control pipe
   enable/disable).
+* Fixed `QueueHwFlowEnabled` mask bug (SERIAL_RTS_CONTROL 0x40 was mistaken
+  for handshake); driver version bumped to **1.0.0.1**, `install-pair.ps1` now
+  runs `devcon update` so rebuild+install updates the DriverStore package.
+  Verified with 1.0.0.1: only `_data` pipe by default, `_ctrl` appears during
+  RTS/CTS test and disappears after returning to no-flow; 7E1, 2 Mbps, RTS/CTS
+  and default tests all still PASS.
+* Usage/check guide added: `docs/07-usage.md` (which COM is server/client,
+  how to check, tests, ptx/QEMU/terminal usage, diagnostics, config changes).
 * Not yet tested: uninstall/reinstall via `uninstall-pair.ps1`, QEMU guest
   run (QEMU not installed here), configure-pair change (needs UAC).
 
