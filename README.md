@@ -97,3 +97,9 @@ tests/      serial_echo, serial_ascii_test, link_test
 scripts/    build / install / uninstall / configure / test
 docs/       environment, architecture, QEMU notes, testing, limitations, state
 ```
+
+## License
+
+MIT-0 (MIT No Attribution) — see [LICENSE](LICENSE).
+
+`driver/` is derived from Microsoft's VirtualSerial2 sample (MIT License) and retains the original copyright headers in those source files.
